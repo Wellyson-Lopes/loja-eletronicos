@@ -1,3 +1,5 @@
+import { useGSAP } from '@gsap/react'
+import gsap from 'gsap'
 import { ArrowLeft, Heart } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
@@ -45,6 +47,19 @@ export function Catalogo({ pagina = false, modo = '', ir }: { pagina?: boolean; 
   const [busca, setBusca] = useState('')
   const { favoritos } = useLoja()
   const campo = useRef<HTMLInputElement>(null)
+  const secao = useRef<HTMLElement>(null)
+  // entrada da página "Todos os produtos": título, busca, categorias e cartões em sequência
+  useGSAP(() => {
+    if (!pagina) return
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+      const limpa = { clearProps: 'transform,opacity,visibility' }
+      gsap.timeline({ defaults: { ease: 'expo.out' } })
+        .from('#t-produtos', { y: 48, autoAlpha: 0, duration: 0.9, ...limpa })
+        .from('label', { y: 24, autoAlpha: 0, duration: 0.7, ...limpa }, 0.12)
+        .from('.chips button', { x: 28, autoAlpha: 0, duration: 0.6, stagger: 0.05, ...limpa }, 0.2)
+        .from('.entra', { y: 70, scale: 0.92, autoAlpha: 0, duration: 0.9, stagger: 0.07, ...limpa }, 0.28)
+    })
+  }, { scope: secao })
   // abas "Favoritos" e "Buscar" da barra do celular
   useEffect(() => {
     if (modo === 'favoritos') { setFiltro('Favoritos'); setBusca('') }
@@ -60,7 +75,7 @@ export function Catalogo({ pagina = false, modo = '', ir }: { pagina?: boolean; 
     (filtro === 'Todos' || (filtro === 'Favoritos' ? favoritos.includes(p.id) : p.cat === filtro)) && combina(p, busca))
 
   return (
-    <section id={pagina ? 'todos' : 'produtos'} aria-labelledby="t-produtos" className={`miolo ${pagina ? 'min-h-svh pb-20 pt-28 max-md:pb-8 max-md:pt-24' : 'py-20'}`}>
+    <section ref={secao} id={pagina ? 'todos' : 'produtos'} aria-labelledby="t-produtos" className={`miolo ${pagina ? 'min-h-svh pb-20 pt-28 max-md:pb-8 max-md:pt-24' : 'py-20'}`}>
       {pagina && <a href="#topo" className="mb-4 max-md:!hidden inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-nevoa hover:text-marfim"><ArrowLeft className="size-4" />Voltar ao início</a>}
       {/* no celular, na página de produtos, busca e categorias ficam presas no topo */}
       <div className={`flex flex-wrap items-end justify-between gap-5 ${pagina ? 'max-md:contents' : ''}`}>
@@ -88,7 +103,7 @@ export function Catalogo({ pagina = false, modo = '', ir }: { pagina?: boolean; 
         <AnimatePresence mode="popLayout" initial={false}>
           {itens.map((p) => (
             <motion.li key={p.id} layout initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }} className="min-w-0">
-              <Cartao p={p} />
+              <div className="entra h-full"><Cartao p={p} /></div>
             </motion.li>
           ))}
         </AnimatePresence>
