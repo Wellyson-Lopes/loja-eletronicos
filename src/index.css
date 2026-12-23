@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme {
+  --color-noite: #061316;
+  --color-petroleo: #0d2327;
+  --color-cobre: #f2a36b;
+  --color-pessego: #ffd2ae;
+  --color-corrente: #5ff2d6;
+  --color-marfim: #edf2ee;
+  --color-nevoa: #9db6b4;
+  --font-titulo: "Unbounded Variable", sans-serif;
+  --font-sans: "Instrument Sans Variable", sans-serif;
+  --ease-saida: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-marquee: marquee var(--duration) linear infinite;
+  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
+  @keyframes marquee { to { transform: translateX(calc(-100% - var(--gap))); } }
+  @keyframes marquee-vertical { to { transform: translateY(calc(-100% - var(--gap))); } }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scrollbar-gutter: stable; }
+  html, body { overflow-x: clip; }
+  body { @apply bg-noite font-sans text-marfim antialiased; }
+  h1, h2 { text-wrap: balance; }
+  ::selection { background: var(--color-cobre); color: var(--color-noite); }
+  :focus-visible { outline: 2px solid var(--color-corrente); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  section { scroll-margin-top: 5rem; }
+  body:has(dialog[open]) { overflow: hidden; }
+}
+
+@layer components {
+  .miolo { @apply mx-auto w-full max-w-7xl px-4 sm:px-8; }
+  .btn { @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-center text-sm font-semibold leading-tight transition-[background-color,color,border-color,transform] duration-300 ease-saida active:scale-95; }
+  .btn-cobre { @apply bg-cobre text-noite hover:bg-pessego; }
+  .btn-linha { @apply border border-marfim/25 text-marfim hover:border-corrente hover:text-corrente; }
+  .titulo { @apply font-titulo text-[clamp(1.9rem,5.2vw,4rem)] font-light leading-[1.08] tracking-[-0.03em]; }
+  .aba { @apply relative flex min-h-11 flex-col items-center justify-center gap-1 text-[11px] font-semibold leading-none whitespace-nowrap active:scale-95 transition-transform; }
+  .bt-ico { @apply relative grid size-11 cursor-pointer place-items-center rounded-full transition-colors hover:bg-marfim/10; }
+}
+
+/* base do efeito da ThreeUI (no lugar do CSS inteiro da biblioteca) */
+.threeui-background { position: relative; isolation: isolate; width: 100%; height: 100%; overflow: hidden; background: #030304; }
+.threeui-background > canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+/* celular: cara de aplicativo */
+@media (max-width: 767px) {
+  .presa-busca { position: sticky; top: calc(5rem + env(safe-area-inset-top)); z-index: 20; display: block; margin-top: .75rem; padding-bottom: .25rem; background: var(--color-noite); box-shadow: 0 -3rem 0 var(--color-noite), 0 -5rem 0 var(--color-noite); }
+  .presa-chips { position: sticky; top: calc(8.25rem + env(safe-area-inset-top)); z-index: 20; flex-wrap: nowrap; overflow-x: auto; margin: 0 -1rem; padding: .5rem 1rem; background: var(--color-noite); scrollbar-width: none; }
+  body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+  /* com o teclado aberto na busca, a barra sai da frente */
+  body:has(input[type=search]:focus) .barra { display: none; }
+}
+
+/* diálogos */
+dialog { margin: auto; border: 0; background: transparent; color: inherit; padding: 0; overflow: hidden; }
+dialog::backdrop { background: rgb(2 10 12 / 0.78); backdrop-filter: blur(6px); }
+dialog[open] { animation: entra .45s var(--ease-saida); }
+dialog.gaveta { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: min(100vw, 27rem); }
+dialog.gaveta[open] { animation: desliza .5s var(--ease-saida); }
+@keyframes entra { from { opacity: 0; transform: translateY(24px) scale(.96); } }
+@keyframes desliza { from { transform: translateX(100%); } }
+
+/* palco das caixas */
+.palco { background: radial-gradient(70% 60% at 50% 38%, #24555a 0%, #12343a 45%, #0a1e22 100%); }
+.sombra { filter: drop-shadow(0 30px 28px rgb(0 0 0 / .55)); }
+.fundo-hero { background: radial-gradient(60% 55% at 72% 40%, #174b50 0%, transparent 70%), radial-gradient(45% 45% at 88% 75%, #5a3320 0%, transparent 70%), var(--color-noite); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+@keyframes pulo { 40% { transform: scale(1.5); } }
+@keyframes surge { from { opacity: 0; } }
